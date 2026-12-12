@@ -23,6 +23,7 @@
         .muted { color: #6b7280; font-size: .9rem; }
         .inline { display: inline; }
     </style>
+    <link rel="stylesheet" href="{{ asset('css/custom.css') }}">
 </head>
 <body>
     <nav>

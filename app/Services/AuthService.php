@@ -42,6 +42,26 @@ class AuthService
 
         event(new UserRegistered($user));
 
+        // Gửi email trực tiếp
+        // try {
+        //     Mail::to($user->email)->send(
+        //         new WelcomeMail($user)
+        //     );
+
+        //     Log::info('Welcome email sent successfully', [
+        //         'user_id' => $user->id,
+        //         'email' => $user->email,
+        //     ]);
+
+        // } catch (\Throwable $e) {
+        //     Log::error('Failed to send welcome email', [
+        //         'user_id' => $user->id,
+        //         'email' => $user->email,
+        //         'error' => $e->getMessage(),
+        //     ]);
+        // }
+
+
         Auth::login($user);
 
         return $user;

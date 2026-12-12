@@ -12,6 +12,7 @@
             <label for="email">Email</label>
             <input id="email" type="email" name="email" value="{{ old('email') }}"
                    class="@error('email') is-invalid @enderror" required autofocus autocomplete="username">
+            {{-- @error('email') → lấy lỗi của email. Vì $message → nội dung lỗi tương ứng với field được chỉ định --}}
             @error('email')
                 <div class="error">{{ $message }}</div>
             @enderror

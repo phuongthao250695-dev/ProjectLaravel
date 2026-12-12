@@ -31,7 +31,7 @@ Route::middleware('guest')->group(function () {
 Route::middleware('auth')->group(function () {
     Route::post('logout', [LoginController::class, 'destroy'])->name('logout');
 
-    Route::view('dashboard', 'dashboard')->name('dashboard'); // middleware auth check user chưa đăng nhập mà vào dashboard sẽ chuyển đến login
+    Route::view('dashboard', 'user.dashboard')->name('dashboard'); // middleware auth check user chưa đăng nhập mà vào dashboard sẽ chuyển đến login
 
     /*
     | Admin routes - phải đăng nhập VÀ có role admin (Authorization)

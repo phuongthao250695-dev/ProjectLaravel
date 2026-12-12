@@ -54,4 +54,9 @@ class User extends Authenticatable
     {
         return $this->hasRole(UserRole::Admin);
     }
+
+    public function teacher(): HasOne
+    {
+        return $this->hasOne(Teacher::class);
+    }
 }

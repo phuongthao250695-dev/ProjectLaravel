@@ -1,11 +1,12 @@
-@extends('layouts.app')
+@extends('layouts.admin')
 
 @section('title', 'Admin')
-@section('main_class', 'wide')
 
 @section('content')
-    <div class="card">
-        <h1>Admin area</h1>
-        <p>Only users with the <strong>admin</strong> role can see this page.</p>
+    <div class="card panel-card">
+        <div class="card-body">
+            <h1 class="page-title">Admin area</h1>
+            <p class="mb-0">Only users with the <strong>admin</strong> role can see this page.</p>
+        </div>
     </div>
 @endsection

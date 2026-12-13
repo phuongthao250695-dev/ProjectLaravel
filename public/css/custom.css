@@ -354,3 +354,26 @@
         padding: 1rem;
     }
 }
+
+/* ---------------------------------------------------------
+   Loading overlay cho vùng danh sách (AJAX)
+   --------------------------------------------------------- */
+.list-loading-wrapper {
+    position: relative;
+    min-height: 8rem;
+}
+
+.list-loading-overlay {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: rgba(255, 255, 255, 0.7);
+    border-radius: 0 0 var(--admin-radius) var(--admin-radius);
+}
+
+.list-loading-overlay.d-none {
+    display: none !important;
+}

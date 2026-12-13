@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\RegisterController;
+use App\Http\Controllers\UserController;
 use Illuminate\Support\Facades\Route;
 
 use Illuminate\Support\Facades\Mail;
@@ -31,20 +32,25 @@ Route::middleware('guest')->group(function () {
 Route::middleware('auth')->group(function () {
     Route::post('logout', [LoginController::class, 'destroy'])->name('logout');
 
-    Route::view('dashboard', 'user.dashboard')->name('dashboard'); // middleware auth check user chưa đăng nhập mà vào dashboard sẽ chuyển đến login
+    Route::view('dashboard', 'dashboard')->name('dashboard'); // middleware auth check user chưa đăng nhập mà vào dashboard sẽ chuyển đến login
+
+    Route::any('users', [UserController::class, 'index'])->name('UserController.index');
+    Route::post('users/search', [UserController::class, 'search'])->name('UserController.search');
 
     /*
     | Admin routes - phải đăng nhập VÀ có role admin (Authorization)
     | Không đủ quyền sẽ nhận 403 Forbidden.
     */
-    Route::middleware('role:admin')
-        ->prefix('admin')
-        ->name('admin.')
-        ->group(function () {
-            Route::view('/', 'admin.dashboard')->name('dashboard');
-        });
+    // Route::middleware('role:admin')
+    //     ->prefix('admin')
+    //     ->name('admin.')
+    //     ->group(function () {
+    //         Route::view('/', 'admin.dashboard')->name('dashboard');
+    //     });
 });
 
+
+// Test Send Mail
 Route::get('/test-mail', function () {
     Mail::raw('Hello! Test email from Laravel 13', function ($message) {
         $message->to('phuongthao250695@gmail.com')

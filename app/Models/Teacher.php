@@ -14,6 +14,8 @@ class Teacher extends Model
         'gender',
         'phone',
         'address',
+        'employment_date',
+        'resignation_date'
     ];
 
     public function user(): BelongsTo

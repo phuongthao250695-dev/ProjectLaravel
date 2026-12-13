@@ -1,4 +1,3 @@
-{{-- Sidebar navbar bên trái. Giai đoạn UI prototype: link dùng "#", menu active gán tĩnh. --}}
 <aside class="sidebar d-flex flex-column">
     <a href="#" class="sidebar-brand d-flex align-items-center text-decoration-none">
         <span class="sidebar-brand-icon d-flex align-items-center justify-content-center">
@@ -36,7 +35,6 @@
         </li>
     </ul>
 
-    {{-- Giữ lại chức năng Logout sẵn có của project (POST + CSRF). --}}
     @auth
         <form method="POST" action="{{ route('logout') }}" class="sidebar-footer mt-auto">
             @csrf

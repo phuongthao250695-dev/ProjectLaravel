@@ -26,6 +26,8 @@ return new class extends Migration
             $table->string('gender', 10)->nullable();
             $table->string('phone', 20)->nullable();
             $table->text('address')->nullable();
+            $table->date('employment_date')->nullable();
+            $table->date('resignation_date')->nullable();
 
             $table->timestamps();
         });

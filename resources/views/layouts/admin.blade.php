@@ -3,6 +3,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>@yield('title', config('app.name'))</title>
 
     {{-- Bootstrap 5 + Bootstrap Icons qua CDN (không cài thêm package) --}}
@@ -17,6 +18,7 @@
         @include('components.navbar')
 
         <main class="admin-main">
+            @include('components.sidebar')
             @if (session('status'))
                 <div class="alert alert-success">{{ session('status') }}</div>
             @endif
@@ -24,5 +26,9 @@
             @yield('content')
         </main>
     </div>
+
+    {{-- jQuery qua CDN, dùng cho các xử lý AJAX ở từng trang --}}
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js" crossorigin="anonymous"></script>
+    @stack('scripts')
 </body>
 </html>

@@ -9,8 +9,13 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Illuminate\Database\Query\Builder;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Str;
+use Illuminate\Support\Facades\Crypt;
 
 
 /**
@@ -63,49 +68,23 @@ class User extends Authenticatable
         return $this->hasOne(Teacher::class);
     }
 
-    public function getListUser(): array
-    {
-
-        $users = DB::table('users as u')
-            ->select(
-                'u.id',
-                'u.name',
-                'u.email',
-                'u.role',
-                'u.status',
-                't.id as teacher_id',
-                't.user_id',
-                't.teacher_code',
-                't.full_name',
-                't.date_of_birth',
-                't.gender',
-                't.phone',
-                't.address',
-                't.employment_date',
-                't.resignation_date'
-            )
-            ->leftJoin('teachers as t', 'u.id', '=', 't.user_id')
-            ->where('u.status', 0)
-            ->get();
-
-        if (!empty($users)) {
-            $users = $users->map(fn($item) => (array) $item)->toArray();
-        }
-
-        return $users;
-
-    }
-
     /**
-     * Tìm kiếm danh sách user theo điều kiện.
-     * Mỗi điều kiện chỉ được áp dụng khi parameter có giá trị (dùng when()).
+     * Danh sách user có phân trang + điều kiện tìm kiếm.
      *
      * @param  array<string, mixed>  $params  name, email, role, status, teacher_code, employment_date
      */
-    public function searchListUser(array $params = []): array
-    {
-        $filled = fn(string $key): bool => isset($params[$key]) && $params[$key] !== '';
+    public function paginateListUser(array $params, int $perPage): LengthAwarePaginator
+    {   
+        $query = $this->listUserQuery();
+        $query = $this->whereConditions($query, $params);
+        return $query->paginate($perPage)->through(fn ($item) => (array) $item);
+    }
 
+    /**
+     * Query gốc của danh sách user (dùng chung cho list, search, paginate).
+     */
+    protected function listUserQuery(): Builder
+    {
         return DB::table('users as u')
             ->select(
                 'u.id',
@@ -125,16 +104,93 @@ class User extends Authenticatable
                 't.resignation_date'
             )
             ->leftJoin('teachers as t', 'u.id', '=', 't.user_id')
-            ->when($filled('name'), fn($q) => $q->where('u.name', 'like', '%' . $params['name'] . '%'))
-            ->when($filled('email'), fn($q) => $q->where('u.email', 'like', '%' . $params['email'] . '%'))
-            ->when($filled('role'), fn($q) => $q->where('u.role', $params['role']))
-            ->when($filled('status'), fn($q) => $q->where('u.status', (int) $params['status']))
-            ->when($filled('teacher_code'), fn($q) => $q->where('t.teacher_code', 'like', '%' . $params['teacher_code'] . '%'))
-            ->when($filled('employment_date'), fn($q) => $q->whereDate('t.employment_date', $params['employment_date']))
             ->where('u.status', 0)
-            ->orderBy('u.id')
-            ->get()
-            ->map(fn($item) => (array) $item)
-            ->toArray();
+            ->orderBy('u.id');
+    }
+
+    public function getListUser(): array
+    {
+        return $this->listUserQuery()->get()->map(fn($item) => (array) $item)->toArray();
+    }
+
+    /**
+     * Tìm kiếm danh sách user theo điều kiện (không phân trang).
+     *
+     * @param  array<string, mixed>  $params  name, email, role, status, teacher_code, employment_date
+     */
+    public function searchListUser(array $params = []): array
+    {
+        $query = $this->listUserQuery();
+        $query = $this->whereConditions($query, $params);
+
+        $data = $query->get()->map(fn($item) => (array) $item)->toArray();
+
+        return $data;
+
+    }
+
+    public function whereConditions($query, $params = [])
+    {
+        if (isset($params['name']) && is_string($params['name']) && $params['name'] !== '') {
+            $query->where('u.name', 'like', '%' . $params['name'] . '%');
+        }
+
+        if (isset($params['email']) && is_string($params['email']) && $params['email'] !== '') {
+            $query->where('u.email', 'like', '%' . $params['email'] . '%');
+        }
+
+        if (isset($params['role']) && is_string($params['role']) && $params['role'] !== '') {
+            $query->where('u.role', $params['role']);
+        }
+
+        if (isset($params['status'])) {
+            $query->where('u.status', (int) $params['status']);
+        }
+
+        if (isset($params['teacher_code']) && is_string($params['teacher_code']) && $params['teacher_code'] !== '') {
+            $query->where('t.teacher_code', 'like', '%' . $params['teacher_code'] . '%');
+        }
+
+        if (isset($params['employment_date']) && is_string($params['employment_date']) && $params['employment_date'] !== '') {
+            $query->whereDate('t.employment_date', $params['employment_date']);
+        }
+
+        return $query;
+    }
+
+    public function insert($params = [])
+    {
+        $role = UserRole::tryFrom($params['role']);
+
+        if (!$role) {
+            return false;
+        }
+
+        // $password = Str::password(12);
+        // $password = config('custom.encrypt_user_password');
+        $password = $this->generatePassword();
+
+        $user = User::create([
+            'name' => $params['name'],
+            'email' => $params['email'],
+            'role' => $role->value,
+            'password' => $password,
+        ]);
+
+        return [
+            'user' => $user,
+            'password' => $password,
+        ];
+    }
+
+    public function generatePassword()
+    {
+        return Str::password(
+            length: 8,
+            letters: true,
+            numbers: true,
+            symbols: false,
+            spaces: false
+        );
     }
 }

@@ -1,9 +1,7 @@
-<h1>Xin chào {{ $user->name }}!</h1>
+<p>Hello {{ $user->name }},</p>
 
-<p>
-    Chúc mừng bạn đã đăng ký tài khoản thành công.
-</p>
+<p>Your account was created successfully.</p>
 
-<p>
-    Cảm ơn bạn đã tham gia cùng chúng tôi.
-</p>
+<p>Email: {{ $user->email }}</p>
+
+<p>Password: {{ $password }}</p>

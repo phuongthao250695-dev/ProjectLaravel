@@ -31,7 +31,12 @@ class EnsureUserHasRole
 
         // 403 Forbidden: đã đăng nhập nhưng không đủ quyền.
         // (Khác với 401 Unauthenticated: chưa đăng nhập.)
-        abort_unless($hasAllowedRole, Response::HTTP_FORBIDDEN);
+        // abort_unless($hasAllowedRole, Response::HTTP_FORBIDDEN);
+
+        // Không đủ quyền thì chuyển về Dashboard
+        if (!$hasAllowedRole) {
+            return redirect()->route('dashboard');
+        }
 
         return $next($request);
     }

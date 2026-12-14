@@ -52,3 +52,7 @@
         </tbody>
     </table>
 </div>
+
+@include('components.common.pagination', [
+    'paginator' => $users
+])

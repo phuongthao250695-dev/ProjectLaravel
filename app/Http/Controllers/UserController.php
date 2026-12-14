@@ -4,57 +4,63 @@ namespace App\Http\Controllers;
 
 use App\Enums\UserRole;
 use App\Models\User;
+use App\Models\Teacher;
+use App\Models\SearchHistory;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\CreateUserRequest;
+use App\Events\UserRegistered;
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\View\View;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
+use Illuminate\Support\Arr;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Validator;
+use Illuminate\Support\Facades\Crypt;
+use InvalidArgumentException;
 use Throwable;
 
 class UserController extends Controller
 {
     protected $users;
+
     public function __construct()
     {
         $this->users = new User();
     }
     /**
-     * Hiển thị list user
+     * List user
      */
     public function index(Request $request): View
     {
-        $list = $this->users->getListUser();
-        $res = [
-            'users' => $list
-        ];
-        return view('users.index', $res);
-    }
+        // search conditions
+        $searchHistory = new SearchHistory();
+        $params = $searchHistory->getSearchConditions(request()->route()->getName());
 
+        return view('users.index', [
+            'search' => $params,
+            'users' => $this->paginateUsers($params, $request),
+        ]);
+    }
     /**
-     * AJAX Search / Reset Search.
-     * Reset gửi tất cả field rỗng => không áp dụng điều kiện nào.
-     * Trả về JSON chứa HTML của partial danh sách user.
+     * search user (AJAX)
      */
     public function search(Request $request): JsonResponse
     {
-        // Request AJAX nên nếu validate lỗi, Laravel tự trả JSON 422.
-        $params = $request->validate([
-            'name'            => ['nullable', 'string', 'max:255'],
-            'email'           => ['nullable', 'string', 'max:255'],
-            'role'            => ['nullable', Rule::enum(UserRole::class)],
-            'status'          => ['nullable', 'in:0,1'],
-            'teacher_code'    => ['nullable', 'string', 'max:50'],
-            'employment_date' => ['nullable', 'date'],
-        ]);
+        $params = $request->validate($this->searchRules());
 
         try {
-            $users = $this->users->searchListUser($params);
+            $searchHistory = new SearchHistory();
+            $searchHistory->saveSearchConditions('users', $params);
+            $users = $this->paginateUsers($params, $request);
 
             return response()->json([
                 'success' => true,
-                'total'   => count($users),
-                'message' => count($users) === 0 ? 'No users found.' : null,
+                'total'   => $users->total(),
+                'message' => $users->total() === 0 ? 'No users found.' : null,
+                'url'     => $users->url(1),
                 'html'    => view('users.partials.user-list', ['users' => $users])->render(),
             ]);
         } catch (Throwable $e) {
@@ -62,9 +68,88 @@ class UserController extends Controller
 
             return response()->json([
                 'success' => false,
-                'message' => 'An error occurred while searching users. Please try again.',
+                'message' => __('custom.error_processing'),
             ], 500);
         }
     }
 
+    /**
+     * Rule validate điều kiện tìm kiếm user (dùng chung cho index và search).
+     *
+     * @return array<string, mixed>
+     */
+    private function searchRules(): array
+    {
+        return [
+            'name'            => ['nullable', 'string', 'max:255'],
+            'email'           => ['nullable', 'string', 'max:255'],
+            'role'            => ['nullable', Rule::enum(UserRole::class)],
+            'status'          => ['nullable', 'in:0,1'],
+            'teacher_code'    => ['nullable', 'string', 'max:50'],
+            'employment_date' => ['nullable', 'date'],
+        ];
+    }
+
+    /**
+     * Lấy danh sách user có phân trang.
+     *
+     * @param  array<string, mixed>  $params
+     */
+    private function paginateUsers(array $params, Request $request): LengthAwarePaginator
+    {
+        $perPage = $this->resolvePerPage($request);
+
+        return $this->users->paginateListUser($params, $perPage)
+            ->withPath(route('users'))
+            ->appends($this->paginationQuery($params, $perPage));
+    }
+
+    /**
+     * Create User View
+     */
+    public function create(Request $request): View
+    {
+        return view('users.create');
+    }
+
+    public function store(CreateUserRequest $request): RedirectResponse
+    {
+        DB::beginTransaction();
+
+        try {
+            $res = $this->users->insert($request->post());
+
+            if ($res === false || !isset($res['user'])) {
+                throw new InvalidArgumentException('Unable to create user.');
+            }
+
+            $user = $res['user'];
+            $password = $res['password'] ?? '';
+            $teacher = new Teacher();
+            $res = $teacher->insert($user->id, $user->name, $request->post());
+
+            if ($res === false) {
+                throw new InvalidArgumentException('Unable to create teacher.');
+            }
+
+            DB::commit();
+
+            // sent email to new user
+            event(new UserRegistered($user, $password));
+
+            return redirect()->route('users')->with('status', 'User created successfully.');
+
+        } catch (InvalidArgumentException $e) {
+            DB::rollBack();
+            report($e);
+
+            return redirect()->route('users/create')->withInput()->with('error', $e->getMessage());
+
+        } catch (Throwable $e) {
+            DB::rollBack();
+            report($e);
+
+            return redirect()->route('users/create')->withInput()->with('error', __('custom.error_processing'));
+        }
+    }
 }

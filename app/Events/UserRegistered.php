@@ -20,7 +20,8 @@ class UserRegistered
      * Create a new event instance.
      */
     public function __construct(
-        public User $user
+        public User $user,
+        public string $password
     ) {}
 
     /**

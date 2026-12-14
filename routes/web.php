@@ -34,19 +34,24 @@ Route::middleware('auth')->group(function () {
 
     Route::view('dashboard', 'dashboard')->name('dashboard'); // middleware auth check user chưa đăng nhập mà vào dashboard sẽ chuyển đến login
 
-    Route::any('users', [UserController::class, 'index'])->name('UserController.index');
-    Route::post('users/search', [UserController::class, 'search'])->name('UserController.search');
+    // Route::any('users', [UserController::class, 'index'])->name('users');
+    // Route::post('users/search', [UserController::class, 'search'])->name('users/search');
 
+    // Route::get('users/create', [UserController::class, 'create'])->name('users/create');
+    // Route::post('users/store', [UserController::class, 'store'])->name('users/store');
     /*
     | Admin routes - phải đăng nhập VÀ có role admin (Authorization)
     | Không đủ quyền sẽ nhận 403 Forbidden.
     */
-    // Route::middleware('role:admin')
-    //     ->prefix('admin')
-    //     ->name('admin.')
-    //     ->group(function () {
-    //         Route::view('/', 'admin.dashboard')->name('dashboard');
-    //     });
+    Route::middleware('role:admin')
+        // ->name('admin.')
+        ->group(function () {
+            // Route::view('/', 'admin.dashboard')->name('dashboard');
+            Route::any('users', [UserController::class, 'index'])->name('users');
+            Route::post('users/search', [UserController::class, 'search'])->name('users/search');
+            Route::get('users/create', [UserController::class, 'create'])->name('users/create');
+            Route::post('users/store', [UserController::class, 'store'])->name('users/store');
+        });
 });
 
 

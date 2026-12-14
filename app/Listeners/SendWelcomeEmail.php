@@ -24,7 +24,7 @@ class SendWelcomeEmail
         // Bắt lỗi ngay trong listener: nếu SMTP lỗi thì chỉ ghi log,
         // không làm hỏng request đăng ký (user đã được lưu vào DB và vẫn được đăng nhập).
         try {
-            Mail::to($user->email)->send(new WelcomeMail($user));
+            Mail::to($user->email)->send(new WelcomeMail($user, $event->password));
 
             Log::info('Welcome email sent successfully', [
                 'user_id' => $user->id,

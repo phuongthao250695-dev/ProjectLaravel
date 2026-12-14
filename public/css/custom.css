@@ -377,3 +377,34 @@
 .list-loading-overlay.d-none {
     display: none !important;
 }
+
+/* ---------------------------------------------------------
+   Datepicker (bootstrap-datepicker) - đồng bộ màu với theme
+   --------------------------------------------------------- */
+.datepicker.dropdown-menu {
+    z-index: 1060 !important;
+    padding: 0.5rem;
+    font-size: 0.875rem;
+    border: 0;
+    border-radius: var(--admin-radius);
+    box-shadow: 0 8px 20px rgba(20, 33, 61, 0.12);
+}
+
+.datepicker table tr td.active,
+.datepicker table tr td.active:hover,
+.datepicker table tr td.active.highlighted,
+.datepicker table tr td span.active,
+.datepicker table tr td span.active:hover {
+    color: #ffffff;
+    background-color: var(--sidebar-active-bg);
+    background-image: none;
+    border-color: var(--sidebar-active-bg);
+    text-shadow: none;
+}
+
+.datepicker table tr td.today:not(.active) {
+    color: var(--sidebar-active-bg);
+    font-weight: 600;
+    background-color: rgba(61, 90, 241, 0.12);
+    background-image: none;
+}

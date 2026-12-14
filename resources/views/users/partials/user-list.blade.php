@@ -3,12 +3,12 @@
     <table class="table table-hover align-middle mb-0 dashboard-table">
         <thead>
             <tr>
-                <th scope="col">Name</th>
-                <th scope="col">Email</th>
-                <th scope="col">Role</th>
-                <th scope="col">Status</th>
-                <th scope="col">Teacher Code</th>
-                <th scope="col">Employment Date</th>
+                @include('components.common.sortable-th', ['paginator' => $users, 'field' => 'name', 'label' => 'Name', 'class' => 'table-col-name'])
+                @include('components.common.sortable-th', ['paginator' => $users, 'field' => 'email', 'label' => 'Email'])
+                @include('components.common.sortable-th', ['paginator' => $users, 'field' => 'role', 'label' => 'Role'])
+                @include('components.common.sortable-th', ['paginator' => $users, 'field' => 'status', 'label' => 'Status'])
+                @include('components.common.sortable-th', ['paginator' => $users, 'field' => 'teacher_code', 'label' => 'Teacher Code'])
+                @include('components.common.sortable-th', ['paginator' => $users, 'field' => 'employment_date', 'label' => 'Employment Date'])
                 <th scope="col" class="text-center">Edit</th>
                 <th scope="col" class="text-center">Delete</th>
             </tr>
@@ -30,6 +30,9 @@
                     <td class="text-nowrap">
                         {{ formatDate($user['employment_date']) }}
                     </td>
+                    <td class="text-nowrap">
+                        {{ formatDate($user['resignation_date']) }}
+                    </td>
                     <td class="text-center">
                         <a href="#" class="btn btn-sm btn-outline-primary" title="Edit" aria-label="Edit {{ $user['name'] }}">
                             <i class="bi bi-pencil-square"></i>
@@ -43,7 +46,7 @@
                 </tr>
             @empty
                 <tr>
-                    <td colspan="8" class="text-center text-body-secondary py-5">
+                    <td colspan="9" class="text-center text-body-secondary py-5">
                         <i class="bi bi-people fs-1 d-block mb-2"></i>
                         No users found.
                     </td>

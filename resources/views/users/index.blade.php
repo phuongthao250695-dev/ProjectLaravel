@@ -12,21 +12,24 @@
             <form id="userSearchForm" method="POST" action="{{ route('users/search') }}">
             	@csrf
                 <input type="hidden" name="{{ config('pagination.per_page_param') }}" value="{{ $users->perPage() }}">
+                {{-- Giữ nguyên sort khi Search / Reset Search (giá trị không hợp lệ sẽ bị Controller bỏ qua) --}}
+                <input type="hidden" name="sort" value="{{ request('sort') }}">
+                <input type="hidden" name="direction" value="{{ request('direction') }}">
                 <div class="row g-3">
                     <div class="col-12 col-md-6 col-xl-4">
                         <label for="search_name" class="form-label small fw-semibold text-body-secondary">Name</label>
-                        <input type="text" id="search_name" name="name" value="{{ old('name', $search['name']) }}" class="form-control" placeholder="Enter name">
+                        <input type="text" id="search_name" name="name" value="{{ old('name', $search['name'] ?? '') }}" class="form-control" placeholder="Enter name">
                     </div>
                     <div class="col-12 col-md-6 col-xl-4">
                         <label for="search_email" class="form-label small fw-semibold text-body-secondary">Email</label>
-                        <input type="text" id="search_email" name="email" value="{{ old('email', $search['email']) }}" class="form-control" placeholder="Enter email">
+                        <input type="text" id="search_email" name="email" value="{{ old('email', $search['email']  ?? '') }}" class="form-control" placeholder="Enter email">
                     </div>
                     <div class="col-12 col-md-6 col-xl-4">
                         <label for="search_role" class="form-label small fw-semibold text-body-secondary">Role</label>
                         <select id="search_role" name="role" class="form-select">
                             <option value="">-- All roles --</option>
                             @foreach (\App\Enums\UserRole::cases() as $role)
-                                <option value="{{ $role->value }}" @selected(old('role', $search['role']) === $role->value)>{{ $role->label() }}</option>
+                                <option value="{{ $role->value }}" @selected(old('role', $search['role']  ?? '') === $role->value)>{{ $role->label() }}</option>
                             @endforeach
                         </select>
                     </div>
@@ -34,17 +37,17 @@
                         <label for="search_status" class="form-label small fw-semibold text-body-secondary">Status</label>
                         <select id="search_status" name="status" class="form-select">
                             <option value="">-- All statuses --</option>
-                            <option value="0" @selected(old('status', $search['status']) === '0')>Active</option>
-                            <option value="1" @selected(old('status', $search['status']) === '1')>Inactive</option>
+                            <option value="0" @selected(old('status', $search['status']  ?? '') === '0')>Active</option>
+                            <option value="1" @selected(old('status', $search['status']  ?? '') === '1')>Inactive</option>
                         </select>
                     </div>
                     <div class="col-12 col-md-6 col-xl-4">
                         <label for="search_teacher_code" class="form-label small fw-semibold text-body-secondary">Teacher Code</label>
-                        <input type="text" id="search_teacher_code" name="teacher_code" value="{{ old('teacher_code', $search['teacher_code']) }}" class="form-control" placeholder="Enter teacher code">
+                        <input type="text" id="search_teacher_code" name="teacher_code" value="{{ old('teacher_code', $search['teacher_code']  ?? '') }}" class="form-control" placeholder="Enter teacher code">
                     </div>
                     <div class="col-12 col-md-6 col-xl-4">
                         <label for="search_employment_date" class="form-label small fw-semibold text-body-secondary">Employment Date</label>
-                        <input type="text" id="search_employment_date" name="employment_date" value="{{ old('employment_date', $search['employment_date']) }}" class="form-control js-datepicker">
+                        <input type="text" id="search_employment_date" name="employment_date" value="{{ old('employment_date', $search['employment_date']  ?? '') }}" class="form-control js-datepicker">
                     </div>
                 </div>
 

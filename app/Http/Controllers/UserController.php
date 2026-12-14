@@ -26,6 +26,15 @@ class UserController extends Controller
 {
     protected $users;
 
+    private const SORTABLE_COLUMNS = [
+        'name'             => 'u.name',
+        'email'            => 'u.email',
+        'role'             => 'u.role',
+        'status'           => 'u.status',
+        'teacher_code'     => 't.teacher_code',
+        'employment_date'  => 't.employment_date',
+    ];
+
     public function __construct()
     {
         $this->users = new User();
@@ -104,10 +113,11 @@ class UserController extends Controller
     private function paginateUsers(array $params, Request $request): LengthAwarePaginator
     {
         $perPage = $this->resolvePerPage($request);
+        $sort = $this->resolveSort($request, self::SORTABLE_COLUMNS);
 
-        return $this->users->paginateListUser($params, $perPage)
+        return $this->users->paginateListUser($params, $perPage, $sort['column'], $sort['direction'])
             ->withPath(route('users'))
-            ->appends($this->paginationQuery($params, $perPage));
+            ->appends($this->paginationQuery($params, $perPage) + $this->sortQuery($sort));
     }
 
     /**

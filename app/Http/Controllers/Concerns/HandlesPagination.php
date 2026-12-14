@@ -29,6 +29,35 @@ trait HandlesPagination
     }
 
     /**
+     * Lấy trạng thái sort hợp lệ từ request (?sort=...&direction=asc|desc).
+     *
+     * @param  array<string, string>  $sortable  sort param => cột database (vd: 'name' => 'u.name')
+     * @return array{sort: ?string, direction: ?string, column: ?string}
+     */
+    protected function resolveSort(Request $request, array $sortable): array
+    {
+        $sort = $request->input('sort');
+        $direction = strtolower((string) $request->input('direction'));
+
+        if (!is_string($sort) || !array_key_exists($sort, $sortable) || !in_array($direction, ['asc', 'desc'], true)) {
+            return ['sort' => null, 'direction' => null, 'column' => null];
+        }
+
+        return ['sort' => $sort, 'direction' => $direction, 'column' => $sortable[$sort]];
+    }
+
+    /**
+     * Query parameters sort cần giữ lại trên link phân trang (rỗng nếu đang dùng thứ tự mặc định).
+     *
+     * @param  array{sort: ?string, direction: ?string}  $sort
+     * @return array<string, string>
+     */
+    protected function sortQuery(array $sort): array
+    {
+        return $sort['sort'] ? ['sort' => $sort['sort'], 'direction' => $sort['direction']] : [];
+    }
+
+    /**
      * Trang yêu cầu vượt quá trang cuối (vd: ?page=999) -> redirect về trang cuối,
      * giữ nguyên query parameters của paginator. Trả về null nếu trang hợp lệ.
      * lastPage() luôn >= 1 nên khi không có dữ liệu sẽ về trang 1.

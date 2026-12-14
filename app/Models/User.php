@@ -72,11 +72,14 @@ class User extends Authenticatable
      * Danh sách user có phân trang + điều kiện tìm kiếm.
      *
      * @param  array<string, mixed>  $params  name, email, role, status, teacher_code, employment_date
+     * @param  string|null  $sortColumn  cột đã qua whitelist ở Controller (vd: u.name, t.teacher_code)
+     * @param  string|null  $sortDirection  asc | desc
      */
-    public function paginateListUser(array $params, int $perPage): LengthAwarePaginator
-    {   
+    public function paginateListUser(array $params, int $perPage, ?string $sortColumn = null, ?string $sortDirection = null): LengthAwarePaginator
+    {
         $query = $this->listUserQuery();
         $query = $this->whereConditions($query, $params);
+        $query = $this->sortConditions($query, $sortColumn, $sortDirection);
         return $query->paginate($perPage)->through(fn ($item) => (array) $item);
     }
 
@@ -113,11 +116,6 @@ class User extends Authenticatable
         return $this->listUserQuery()->get()->map(fn($item) => (array) $item)->toArray();
     }
 
-    /**
-     * Tìm kiếm danh sách user theo điều kiện (không phân trang).
-     *
-     * @param  array<string, mixed>  $params  name, email, role, status, teacher_code, employment_date
-     */
     public function searchListUser(array $params = []): array
     {
         $query = $this->listUserQuery();
@@ -129,7 +127,7 @@ class User extends Authenticatable
 
     }
 
-    public function whereConditions($query, $params = [])
+    public function whereConditions($query, array $params = []): Builder
     {
         if (isset($params['name']) && is_string($params['name']) && $params['name'] !== '') {
             $query->where('u.name', 'like', '%' . $params['name'] . '%');
@@ -158,7 +156,21 @@ class User extends Authenticatable
         return $query;
     }
 
-    public function insert($params = [])
+     public function sortConditions($query, ?string $column = null, ?string $direction = null)
+    {
+        if (empty($column) || !in_array($direction, ['asc', 'desc'], true)) {
+            return $query;
+        }
+
+        $wrappedColumn = $query->getGrammar()->wrap($column);
+
+        return $query->reorder()
+            ->orderByRaw($wrappedColumn . ' IS NULL')
+            ->orderBy($column, $direction)
+            ->orderBy('u.id');
+    }
+
+    public function insert($params = []):array
     {
         $role = UserRole::tryFrom($params['role']);
 
@@ -183,7 +195,7 @@ class User extends Authenticatable
         ];
     }
 
-    public function generatePassword()
+    public function generatePassword():string
     {
         return Str::password(
             length: 8,

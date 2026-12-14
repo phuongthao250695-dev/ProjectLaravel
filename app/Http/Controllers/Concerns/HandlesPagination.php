@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers\Concerns;
 
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 
 /**
@@ -24,6 +26,20 @@ trait HandlesPagination
         );
 
         return in_array($value, $options, true) ? $value : $default;
+    }
+
+    /**
+     * Trang yêu cầu vượt quá trang cuối (vd: ?page=999) -> redirect về trang cuối,
+     * giữ nguyên query parameters của paginator. Trả về null nếu trang hợp lệ.
+     * lastPage() luôn >= 1 nên khi không có dữ liệu sẽ về trang 1.
+     */
+    protected function redirectIfPageOutOfRange(LengthAwarePaginator $paginator): ?RedirectResponse
+    {
+        if ($paginator->currentPage() <= $paginator->lastPage()) {
+            return null;
+        }
+
+        return redirect()->to($paginator->url($paginator->lastPage()));
     }
 
     /**

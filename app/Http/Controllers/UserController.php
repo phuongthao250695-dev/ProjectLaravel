@@ -33,15 +33,21 @@ class UserController extends Controller
     /**
      * List user
      */
-    public function index(Request $request): View
+    public function index(Request $request): View|RedirectResponse
     {
         // search conditions
         $searchHistory = new SearchHistory();
         $params = $searchHistory->getSearchConditions(request()->route()->getName());
+        $users = $this->paginateUsers($params, $request);
+
+        // ?page vượt quá trang cuối -> về trang cuối
+        if ($redirect = $this->redirectIfPageOutOfRange($users)) {
+            return $redirect;
+        }
 
         return view('users.index', [
             'search' => $params,
-            'users' => $this->paginateUsers($params, $request),
+            'users' => $users,
         ]);
     }
     /**

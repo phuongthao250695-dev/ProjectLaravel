@@ -66,7 +66,7 @@
                             <div class="col-12 col-md-6">
                                 <label for="teacher_code" class="form-label small fw-semibold text-body-secondary">Teacher Code</label>
                                 <input type="text" id="teacher_code" name="teacher_code" value="{{ old('teacher_code') }}"
-                                       class="form-control @error('teacher_code') is-invalid @enderror" placeholder="Enter teacher code">
+                                       class="form-control @error('teacher_code') is-invalid @enderror" placeholder="Enter teacher code" disabled>
                                 @error('teacher_code')
                                     <div class="invalid-feedback">{{ $message }}</div>
                                 @enderror

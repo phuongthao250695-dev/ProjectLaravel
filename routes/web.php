@@ -2,7 +2,7 @@
 
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\RegisterController;
-use App\Http\Controllers\UserController;
+use App\Http\Controllers\Users\UserController;
 use Illuminate\Support\Facades\Route;
 
 use Illuminate\Support\Facades\Mail;
@@ -34,11 +34,6 @@ Route::middleware('auth')->group(function () {
 
     Route::view('dashboard', 'dashboard')->name('dashboard'); // middleware auth check user chưa đăng nhập mà vào dashboard sẽ chuyển đến login
 
-    // Route::any('users', [UserController::class, 'index'])->name('users');
-    // Route::post('users/search', [UserController::class, 'search'])->name('users/search');
-
-    // Route::get('users/create', [UserController::class, 'create'])->name('users/create');
-    // Route::post('users/store', [UserController::class, 'store'])->name('users/store');
     /*
     | Admin routes - phải đăng nhập VÀ có role admin (Authorization)
     | Không đủ quyền sẽ nhận 403 Forbidden.
@@ -51,6 +46,9 @@ Route::middleware('auth')->group(function () {
             Route::post('users/search', [UserController::class, 'search'])->name('users/search');
             Route::get('users/create', [UserController::class, 'create'])->name('users/create');
             Route::post('users/store', [UserController::class, 'store'])->name('users/store');
+            // GET: quay lại màn hình edit khi update bị lỗi validate (redirect luôn là GET)
+            Route::match(['get', 'post'], 'users/edit', [UserController::class, 'edit'])->name('users/edit');
+            Route::post('users/update', [UserController::class, 'update'])->name('users/update');
         });
 });
 

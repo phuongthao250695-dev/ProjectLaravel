@@ -5,6 +5,8 @@ use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
+use Symfony\Component\HttpKernel\Exception\MethodNotAllowedHttpException;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -27,7 +29,29 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->redirectUsersTo(fn () => route('dashboard'));
     })
     ->withExceptions(function (Exceptions $exceptions): void {
+        // Phân biệt response Web và API
         $exceptions->shouldRenderJsonWhen(
             fn (Request $request) => $request->is('api/*') || $request->expectsJson(),
         );
+    
+        // Xử lý response khi HTTP Method không hợp lệ
+        $exceptions->render(function (
+            MethodNotAllowedHttpException $e,
+            Request $request
+        ) {
+
+            // API trả về JSON 405
+            if ($request->is('api/*') || $request->expectsJson()) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'HTTP method not allowed.',
+                ], 405);
+            }
+
+            // Web chuyển về Dashboard
+            return redirect()
+                ->route('dashboard')
+                ->with('error', 'Invalid request method. Please try again.');
+
+        });
     })->create();

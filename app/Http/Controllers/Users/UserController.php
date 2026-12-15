@@ -1,13 +1,14 @@
 <?php
 
-namespace App\Http\Controllers;
+namespace App\Http\Controllers\Users;
 
 use App\Enums\UserRole;
 use App\Models\User;
 use App\Models\Teacher;
 use App\Models\SearchHistory;
 use App\Http\Controllers\Controller;
-use App\Http\Requests\CreateUserRequest;
+use App\Http\Requests\Users\CreateUserRequest;
+use App\Http\Requests\Users\UpdateUserRequest;
 use App\Events\UserRegistered;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Http\JsonResponse;
@@ -168,4 +169,74 @@ class UserController extends Controller
             return redirect()->route('users/create')->withInput()->with('error', __('custom.error_processing'));
         }
     }
+
+    /**
+     * Create User View
+     */
+    public function edit(Request $request): View|RedirectResponse
+    {
+        $request->validate([
+            'id' => 'required|integer',
+        ]);
+
+        $id = $request->input('id');
+
+        // get user Infomation
+        $user = $this->users->getUserDetail($id);
+
+        if (empty($user)) {
+            return redirect()->route('users')->with('error', 'User not found.');
+        }
+
+        return view('users.edit', $user);
+    }
+
+    /**
+     * Update user + teacher (chưa có teacher thì insert mới)
+     */
+    public function update(UpdateUserRequest $request): RedirectResponse
+    {
+        $id = (int) $request->input('id');
+        $params = $request->validated();
+
+        DB::beginTransaction();
+
+        try {
+            $user = $this->users->updateUser($id, $params);
+
+            if ($user === false) {
+                throw new InvalidArgumentException('Unable to update user.');
+            }
+
+            // teachers.full_name = users.name, tìm teacher theo users.id
+            $teacher = new Teacher();
+
+            if ($teacher->getByUserId($user->id)) {
+                $res = $teacher->updateByUserId($user->id, $user->name, $params);
+            } else {
+                $res = $teacher->insert($user->id, $user->name, $params);
+            }
+
+            if ($res === false) {
+                throw new InvalidArgumentException('Unable to update teacher.');
+            }
+
+            DB::commit();
+
+            return redirect()->route('users')->with('status', 'User updated successfully.');
+
+        } catch (InvalidArgumentException $e) {
+            DB::rollBack();
+            report($e);
+
+            return redirect()->route('users/edit', ['id' => $id])->withInput()->with('error', $e->getMessage());
+
+        } catch (Throwable $e) {
+            DB::rollBack();
+            report($e);
+
+            return redirect()->route('users/edit', ['id' => $id])->withInput()->with('error', __('custom.error_processing'));
+        }
+    }
+
 }

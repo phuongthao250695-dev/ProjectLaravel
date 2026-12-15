@@ -4,6 +4,7 @@ namespace App\Models;
 
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
 use App\Enums\UserRole;
+use App\Enums\UserStatus;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
@@ -195,6 +196,32 @@ class User extends Authenticatable
         ];
     }
 
+    /**
+     * Cập nhật thông tin tài khoản (name, email, role, status).
+     *
+     * @param  array<string, mixed>  $params  name, email, role, status
+     */
+    public function updateUser(int $id, array $params = []): User|false
+    {
+        $role = UserRole::tryFrom((string) ($params['role'] ?? ''));
+        $status = UserStatus::tryFrom((int) ($params['status'] ?? -1));
+        $user = User::find($id);
+
+        if (!$role || !$status || !$user) {
+            return false;
+        }
+
+        // forceFill : gán giá trị cho các thuộc tính của Model mà không kiểm tra $fillable hoặc $guarded.
+        $user->update([
+            'name' => $params['name'],
+            'email' => $params['email'],
+            'role' => $role->value,
+            'status' => $status->value,
+        ]);
+
+        return $user;
+    }
+
     public function generatePassword():string
     {
         return Str::password(
@@ -204,5 +231,44 @@ class User extends Authenticatable
             symbols: false,
             spaces: false
         );
+    }
+
+    public function getUser(int $id):array
+    {
+        $user = DB::table('user')
+            ->where('id', $id)
+            ->where('status', 0)
+            ->first();
+        $user = $user ? (array) $user : [];
+
+        return $user;
+    }
+
+    public function getUserDetail(int $id):array
+    {
+        $user = DB::table('users as u')
+            ->leftJoin('teachers as t', 'u.id', '=', 't.user_id')
+            ->where('u.id', $id)
+            ->where('u.status', 0)
+            ->select(
+                'u.id',
+                'u.name',
+                'u.email',
+                'u.role',
+                'u.status',
+                't.id as teacher_id',
+                't.user_id',
+                't.teacher_code',
+                't.full_name',
+                't.date_of_birth',
+                't.gender',
+                't.phone',
+                't.address',
+                't.employment_date',
+                't.resignation_date'
+            )
+            ->first();
+
+        return $user ? (array) $user : [];
     }
 }

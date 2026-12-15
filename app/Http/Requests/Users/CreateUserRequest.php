@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Http\Requests;
+namespace App\Http\Requests\Users;
 
 use App\Models\User;
 use Illuminate\Contracts\Validation\ValidationRule;
@@ -34,7 +34,7 @@ class CreateUserRequest extends FormRequest
                 Rule::unique(User::class, 'email'),
             ],
             'role' => ['required'],
-            'teacher_code' => ['required'],
+            // 'teacher_code' => ['required'],
             'employment_date' => ['required', 'date']
         ];
     }

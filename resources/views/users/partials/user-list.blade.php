@@ -30,13 +30,17 @@
                     <td class="text-nowrap">
                         {{ formatDate($user['employment_date']) }}
                     </td>
-                    <td class="text-nowrap">
-                        {{ formatDate($user['resignation_date']) }}
-                    </td>
                     <td class="text-center">
-                        <a href="#" class="btn btn-sm btn-outline-primary" title="Edit" aria-label="Edit {{ $user['name'] }}">
-                            <i class="bi bi-pencil-square"></i>
-                        </a>
+                        <form action="{{ route('users/edit') }}" method="POST" class="d-inline">
+                            @csrf
+                            <input type="hidden" name="id" value="{{ $user['id'] }}">
+                            <button type="submit"
+                                    class="btn btn-sm btn-outline-primary"
+                                    title="Edit"
+                                    aria-label="Edit {{ $user['name'] }}">
+                                <i class="bi bi-pencil-square"></i>
+                            </button>
+                        </form>
                     </td>
                     <td class="text-center">
                         <button type="button" class="btn btn-sm btn-outline-danger" title="Delete" aria-label="Delete {{ $user['name'] }}">
@@ -46,7 +50,7 @@
                 </tr>
             @empty
                 <tr>
-                    <td colspan="9" class="text-center text-body-secondary py-5">
+                    <td colspan="8" class="text-center text-body-secondary py-5">
                         <i class="bi bi-people fs-1 d-block mb-2"></i>
                         No users found.
                     </td>

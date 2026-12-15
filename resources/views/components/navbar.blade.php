@@ -10,13 +10,13 @@
 
     <ul class="nav flex-column sidebar-menu">
         <li class="nav-item">
-            <a href="{{ route('dashboard') }}" class="nav-link sidebar-link active" aria-current="page" title="Dashboard">
+            <a href="{{ route('dashboard') }}" class="nav-link sidebar-link {{ request()->routeIs('dashboard') ? 'active' : '' }}" aria-current="page" title="Dashboard">
                 <i class="bi bi-bar-chart-line-fill"></i>
                 <span class="sidebar-link-text">Dashboard</span>
             </a>
         </li>
         <li class="nav-item">
-            <a href="{{ route('users') }}" class="nav-link sidebar-link" title="Quản lý User">
+            <a href="{{ route('users') }}" class="nav-link sidebar-link {{ request()->routeIs('users', 'users/create', 'users/edit') ? 'active' : '' }}" title="Quản lý User">
                 <i class="bi bi-people-fill"></i>
                 <span class="sidebar-link-text">Quản lý User</span>
             </a>

@@ -14,7 +14,7 @@
             <i class="bi bi-person-fill"></i>
         </span>
         <div class="lh-sm">
-            <div class="header-user-name">Admin</div>
+            <div class="header-user-name">{{ auth()->user()->name }}</div>
             <small class="text-body-secondary">Administrator</small>
         </div>
     </div>
